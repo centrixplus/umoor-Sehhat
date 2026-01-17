@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# Compressed files (source files are in folders)
+*.zip

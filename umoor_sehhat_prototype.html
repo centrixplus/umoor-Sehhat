@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Umoor Sehhat - Medical Case Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+        }
+
+        /* Odoo-style Top Navigation */
+        .o_navbar {
+            background-color: #875a7b;
+            color: white;
+            padding: 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 46px;
+        }
+
+        .o_navbar_container {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 16px;
+        }
+
+        .o_navbar_brand {
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: 24px;
+        }
+
+        .o_navbar_apps {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .o_navbar_app {
+            padding: 8px 16px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .o_navbar_app:hover, .o_navbar_app.active {
+            background-color: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .o_navbar_user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .o_navbar_user:hover {
+            background-color: rgba(255,255,255,0.15);
+        }
+
+        /* Main Content */
+        .o_main_content {
+            margin-top: 46px;
+            padding: 0;
+        }
+
+        /* Breadcrumb */
+        .o_control_panel {
+            background-color: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .o_breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .o_breadcrumb_item {
+            color: #6b7280;
+        }
+
+        .o_breadcrumb_item.active {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .o_cp_buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .o_btn {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .o_btn:hover {
+            background-color: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .o_btn_primary {
+            background-color: #875a7b;
+            color: white;
+            border-color: #875a7b;
+        }
+
+        .o_btn_primary:hover {
+            background-color: #714a67;
+        }
+
+        /* Content Area */
+        .o_content {
+            padding: 24px;
+        }
+
+        /* Kanban View */
+        .o_kanban_view {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+        }
+
+        .o_kanban_group {
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            padding: 12px;
+            min-width: 300px;
+            max-width: 350px;
+        }
+
+        .o_kanban_header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+
+        .o_kanban_header_title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .o_kanban_counter {
+            background-color: #d1d5db;
+            color: #374151;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .o_kanban_record {
+            background: white;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .o_kanban_record:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .o_kanban_record_title {
+            font-weight: 600;
+            color: #875a7b;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .o_kanban_record_body {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .o_kanban_record_field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .o_field_label {
+            font-weight: 500;
+            color: #4b5563;
+            min-width: 80px;
+        }
+
+        .o_field_value {
+            color: #1f2937;
+        }
+
+        .o_kanban_tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .o_tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .o_tag_urgent {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .o_tag_normal {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .o_tag_low {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Dashboard Stats */
+        .o_dashboard_stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .o_stat_card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .o_stat_title {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .o_stat_value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .o_stat_subtitle {
+            font-size: 13px;
+            color: #10b981;
+        }
+
+        /* Form View Modal */
+        .o_form_modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .o_form_modal.active {
+            display: flex;
+        }
+
+        .o_form_container {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .o_form_header {
+            background-color: #f9fafb;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .o_form_title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .o_form_close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #6b7280;
+        }
+
+        .o_form_body {
+            padding: 24px;
+        }
+
+        .o_form_group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .o_form_group.full {
+            grid-template-columns: 1fr;
+        }
+
+        .o_field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .o_field label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .o_field input,
+        .o_field select,
+        .o_field textarea {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .o_field input:focus,
+        .o_field select:focus,
+        .o_field textarea:focus {
+            outline: none;
+            border-color: #875a7b;
+            box-shadow: 0 0 0 3px rgba(135, 90, 123, 0.1);
+        }
+
+        .o_field textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .o_form_footer {
+            background-color: #f9fafb;
+            padding: 16px 24px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .o_status_badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status_new {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .status_assigned {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status_in_progress {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status_completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .o_searchbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .o_searchbar input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .o_searchbar select {
+            padding: 10px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        /* Tab Navigation */
+        .o_tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+
+        .o_tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            color: #6b7280;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .o_tab:hover {
+            color: #875a7b;
+        }
+
+        .o_tab.active {
+            color: #875a7b;
+            border-bottom-color: #875a7b;
+        }
+
+        .o_tab_content {
+            display: none;
+        }
+
+        .o_tab_content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Odoo-style Navigation Bar -->
+    <nav class="o_navbar">
+        <div class="o_navbar_container">
+            <div class="o_navbar_brand">Umoor Sehhat</div>
+            <div class="o_navbar_apps">
+                <a href="#" class="o_navbar_app active">Medical Cases</a>
+                <a href="#" class="o_navbar_app">Doctors</a>
+                <a href="#" class="o_navbar_app">Reports</a>
+                <a href="#" class="o_navbar_app">Settings</a>
+            </div>
+            <div class="o_navbar_user">
+                <span>👤 Admin</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="o_main_content">
+        <!-- Control Panel -->
+        <div class="o_control_panel">
+            <div class="o_breadcrumb">
+                <span class="o_breadcrumb_item">Medical Cases</span>
+                <span>›</span>
+                <span class="o_breadcrumb_item active">All Cases</span>
+            </div>
+            <div class="o_cp_buttons">
+                <button class="o_btn" onclick="toggleView()">📊 Dashboard</button>
+                <button class="o_btn o_btn_primary" onclick="openNewCaseForm()">+ New Case</button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="o_content">
+            <!-- Dashboard View -->
+            <div id="dashboardView" style="display: none;">
+                <div class="o_dashboard_stats">
+                    <div class="o_stat_card">
+                        <div class="o_stat_title">Total Cases (This Month)</div>
+                        <div class="o_stat_value">127</div>
+                        <div class="o_stat_subtitle">↑ 12% from last month</div>
+                    </div>
+                    <div class="o_stat_card">
+                        <div class="o_stat_title">Pending Cases</div>
+                        <div class="o_stat_value">23</div>
+                        <div class="o_stat_subtitle">Requires attention</div>
+                    </div>
+                    <div class="o_stat_card">
+                        <div class="o_stat_title">Completed Cases</div>
+                        <div class="o_stat_value">89</div>
+                        <div class="o_stat_subtitle">↑ 8% completion rate</div>
+                    </div>
+                    <div class="o_stat_card">
+                        <div class="o_stat_title">Active Doctors</div>
+                        <div class="o_stat_value">15</div>
+                        <div class="o_stat_subtitle">All departments</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="o_searchbar">
+                <input type="text" placeholder="🔍 Search cases by ID, Patient Name, or Doctor...">
+                <select>
+                    <option>All Categories</option>
+                    <option>General Medicine</option>
+                    <option>Cardiology</option>
+                    <option>Pediatrics</option>
+                    <option>Surgery</option>
+                </select>
+                <select>
+                    <option>All Priorities</option>
+                    <option>Urgent</option>
+                    <option>Normal</option>
+                    <option>Low</option>
+                </select>
+            </div>
+
+            <!-- Kanban View -->
+            <div id="kanbanView" class="o_kanban_view">
+                <!-- New Cases Column -->
+                <div class="o_kanban_group">
+                    <div class="o_kanban_header">
+                        <span class="o_kanban_header_title">📝 New Cases</span>
+                        <span class="o_kanban_counter">5</span>
+                    </div>
+                    
+                    <div class="o_kanban_record" onclick="openCaseDetail('MC-2025-001')">
+                        <div class="o_kanban_record_title">MC-2025-001</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Ahmed Ali</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Category:</span>
+                                <span class="o_field_value">Cardiology</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Date:</span>
+                                <span class="o_field_value">Jan 17, 2026</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_urgent">Urgent</span>
+                        </div>
+                    </div>
+
+                    <div class="o_kanban_record" onclick="openCaseDetail('MC-2025-002')">
+                        <div class="o_kanban_record_title">MC-2025-002</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Fatima Khan</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Category:</span>
+                                <span class="o_field_value">Pediatrics</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Date:</span>
+                                <span class="o_field_value">Jan 17, 2026</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_normal">Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assigned to Doctor Column -->
+                <div class="o_kanban_group">
+                    <div class="o_kanban_header">
+                        <span class="o_kanban_header_title">👨‍⚕️ Assigned to Doctor</span>
+                        <span class="o_kanban_counter">8</span>
+                    </div>
+                    
+                    <div class="o_kanban_record" onclick="openCaseDetail('MC-2025-003')">
+                        <div class="o_kanban_record_title">MC-2025-003</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Omar Hassan</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Doctor:</span>
+                                <span class="o_field_value">Dr. Mohammed</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Category:</span>
+                                <span class="o_field_value">Surgery</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_urgent">Urgent</span>
+                        </div>
+                    </div>
+
+                    <div class="o_kanban_record">
+                        <div class="o_kanban_record_title">MC-2025-004</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Aisha Malik</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Doctor:</span>
+                                <span class="o_field_value">Dr. Sarah</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Category:</span>
+                                <span class="o_field_value">General Medicine</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_normal">Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In Progress Column -->
+                <div class="o_kanban_group">
+                    <div class="o_kanban_header">
+                        <span class="o_kanban_header_title">⏳ In Progress</span>
+                        <span class="o_kanban_counter">12</span>
+                    </div>
+                    
+                    <div class="o_kanban_record">
+                        <div class="o_kanban_record_title">MC-2025-005</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Yusuf Ahmed</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Doctor:</span>
+                                <span class="o_field_value">Dr. Khalid</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Progress:</span>
+                                <span class="o_field_value">Awaiting Tests</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_normal">Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Column -->
+                <div class="o_kanban_group">
+                    <div class="o_kanban_header">
+                        <span class="o_kanban_header_title">✅ Completed</span>
+                        <span class="o_kanban_counter">89</span>
+                    </div>
+                    
+                    <div class="o_kanban_record">
+                        <div class="o_kanban_record_title">MC-2025-006</div>
+                        <div class="o_kanban_record_body">
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Patient:</span>
+                                <span class="o_field_value">Zainab Ali</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Doctor:</span>
+                                <span class="o_field_value">Dr. Hasan</span>
+                            </div>
+                            <div class="o_kanban_record_field">
+                                <span class="o_field_label">Completed:</span>
+                                <span class="o_field_value">Jan 16, 2026</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_tags">
+                            <span class="o_tag o_tag_low">Low</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Case Form Modal -->
+    <div id="newCaseModal" class="o_form_modal">
+        <div class="o_form_container">
+            <div class="o_form_header">
+                <div class="o_form_title">New Medical Case</div>
+                <div class="o_form_close" onclick="closeNewCaseForm()">×</div>
+            </div>
+            <div class="o_form_body">
+                <div class="o_tabs">
+                    <div class="o_tab active" onclick="switchTab('patient')">Patient Information</div>
+                    <div class="o_tab" onclick="switchTab('medical')">Medical Details</div>
+                    <div class="o_tab" onclick="switchTab('assignment')">Assignment</div>
+                </div>
+
+                <!-- Patient Information Tab -->
+                <div id="patientTab" class="o_tab_content active">
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Patient Name *</label>
+                            <input type="text" placeholder="Enter patient full name" required>
+                        </div>
+                        <div class="o_field">
+                            <label>ITS Number</label>
+                            <input type="text" placeholder="Enter ITS number">
+                        </div>
+                    </div>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Age</label>
+                            <input type="number" placeholder="Enter age">
+                        </div>
+                        <div class="o_field">
+                            <label>Gender</label>
+                            <select>
+                                <option value="">Select gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Mobile Number *</label>
+                            <input type="tel" placeholder="+965 XXXX XXXX" required>
+                        </div>
+                        <div class="o_field">
+                            <label>Email</label>
+                            <input type="email" placeholder="email@example.com">
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Address</label>
+                            <textarea placeholder="Enter full address"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Details Tab -->
+                <div id="medicalTab" class="o_tab_content">
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Case Category *</label>
+                            <select required>
+                                <option value="">Select category</option>
+                                <option>General Medicine</option>
+                                <option>Cardiology</option>
+                                <option>Pediatrics</option>
+                                <option>Surgery</option>
+                                <option>Orthopedics</option>
+                                <option>Dermatology</option>
+                                <option>ENT</option>
+                                <option>Gynecology</option>
+                            </select>
+                        </div>
+                        <div class="o_field">
+                            <label>Priority *</label>
+                            <select required>
+                                <option value="">Select priority</option>
+                                <option>Urgent</option>
+                                <option>Normal</option>
+                                <option>Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Chief Complaint *</label>
+                            <textarea placeholder="Describe the main complaint" required></textarea>
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Medical History</label>
+                            <textarea placeholder="Enter relevant medical history"></textarea>
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Current Medications</label>
+                            <textarea placeholder="List current medications"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignment Tab -->
+                <div id="assignmentTab" class="o_tab_content">
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Assign to Doctor</label>
+                            <select>
+                                <option value="">Select doctor (optional)</option>
+                                <option>Dr. Mohammed Ahmed - Cardiology</option>
+                                <option>Dr. Sarah Ali - Pediatrics</option>
+                                <option>Dr. Khalid Hassan - Surgery</option>
+                                <option>Dr. Hasan Malik - General Medicine</option>
+                            </select>
+                        </div>
+                        <div class="o_field">
+                            <label>Expected Review Date</label>
+                            <input type="date">
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Internal Notes</label>
+                            <textarea placeholder="Add internal notes for department use"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="o_form_footer">
+                <button class="o_btn" onclick="closeNewCaseForm()">Cancel</button>
+                <button class="o_btn" onclick="saveDraft()">Save as Draft</button>
+                <button class="o_btn o_btn_primary" onclick="submitCase()">Submit Case</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Detail Modal -->
+    <div id="caseDetailModal" class="o_form_modal">
+        <div class="o_form_container">
+            <div class="o_form_header">
+                <div class="o_form_title">Medical Case - <span id="caseIdDisplay">MC-2025-001</span></div>
+                <div class="o_form_close" onclick="closeCaseDetail()">×</div>
+            </div>
+            <div class="o_form_body">
+                <div class="o_tabs">
+                    <div class="o_tab active" onclick="switchDetailTab('info')">Case Information</div>
+                    <div class="o_tab" onclick="switchDetailTab('history')">Activity Log</div>
+                    <div class="o_tab" onclick="switchDetailTab('documents')">Documents</div>
+                </div>
+
+                <!-- Case Information -->
+                <div id="infoDetailTab" class="o_tab_content active">
+                    <div style="background: #f9fafb; padding: 16px; border-radius: 6px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span class="o_status_badge status_new">New Case</span>
+                            </div>
+                            <div style="font-size: 13px; color: #6b7280;">
+                                Created: Jan 17, 2026 10:30 AM
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 16px; color: #1f2937;">Patient Information</h3>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Patient Name</label>
+                            <input type="text" value="Ahmed Ali" readonly>
+                        </div>
+                        <div class="o_field">
+                            <label>ITS Number</label>
+                            <input type="text" value="10123456" readonly>
+                        </div>
+                    </div>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Age</label>
+                            <input type="text" value="45" readonly>
+                        </div>
+                        <div class="o_field">
+                            <label>Gender</label>
+                            <input type="text" value="Male" readonly>
+                        </div>
+                    </div>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Mobile</label>
+                            <input type="text" value="+965 9876 5432" readonly>
+                        </div>
+                        <div class="o_field">
+                            <label>Email</label>
+                            <input type="text" value="ahmed.ali@email.com" readonly>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 24px 0 16px; color: #1f2937;">Medical Details</h3>
+                    <div class="o_form_group">
+                        <div class="o_field">
+                            <label>Category</label>
+                            <input type="text" value="Cardiology" readonly>
+                        </div>
+                        <div class="o_field">
+                            <label>Priority</label>
+                            <input type="text" value="Urgent" readonly>
+                        </div>
+                    </div>
+                    <div class="o_form_group full">
+                        <div class="o_field">
+                            <label>Chief Complaint</label>
+                            <textarea readonly>Chest pain and shortness of breath for 2 days</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log -->
+                <div id="historyDetailTab" class="o_tab_content">
+                    <div style="border-left: 2px solid #e5e7eb; padding-left: 20px;">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">Case Created</div>
+                            <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">Jan 17, 2026 10:30 AM</div>
+                            <div style="font-size: 14px; color: #4b5563;">Case registered by Admin User</div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">Status Updated</div>
+                            <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">Jan 17, 2026 10:35 AM</div>
+                            <div style="font-size: 14px; color: #4b5563;">Status changed to: New Case</div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">Notification Sent</div>
+                            <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">Jan 17, 2026 10:35 AM</div>
+                            <div style="font-size: 14px; color: #4b5563;">WhatsApp & Email sent to patient</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents -->
+                <div id="documentsDetailTab" class="o_tab_content">
+                    <button class="o_btn o_btn_primary" style="margin-bottom: 16px;" onclick="generateIstirshaad()">
+                        📄 Generate Istirshaad Araz
+                    </button>
+                    <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px;">
+                        <div style="color: #6b7280; text-align: center;">
+                            No documents uploaded yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="o_form_footer">
+                <button class="o_btn" onclick="closeCaseDetail()">Close</button>
+                <button class="o_btn o_btn_primary" onclick="assignDoctor()">Assign Doctor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentView = 'kanban';
+
+        function toggleView() {
+            const dashboard = document.getElementById('dashboardView');
+            const kanban = document.getElementById('kanbanView');
+            
+            if (currentView === 'kanban') {
+                dashboard.style.display = 'block';
+                kanban.style.display = 'none';
+                currentView = 'dashboard';
+            } else {
+                dashboard.style.display = 'none';
+                kanban.style.display = 'flex';
+                currentView = 'kanban';
+            }
+        }
+
+        function openNewCaseForm() {
+            document.getElementById('newCaseModal').classList.add('active');
+        }
+
+        function closeNewCaseForm() {
+            document.getElementById('newCaseModal').classList.remove('active');
+        }
+
+        function openCaseDetail(caseId) {
+            document.getElementById('caseIdDisplay').textContent = caseId;
+            document.getElementById('caseDetailModal').classList.add('active');
+        }
+
+        function closeCaseDetail() {
+            document.getElementById('caseDetailModal').classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.o_tab_content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.o_tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function switchDetailTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('#caseDetailModal .o_tab_content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('#caseDetailModal .o_tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'DetailTab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function submitCase() {
+            alert('Case submitted successfully!\n\nNotifications sent to:\n✓ Patient (WhatsApp & Email)\n✓ Department Admin\n\nCase ID: MC-2025-' + (Math.floor(Math.random() * 1000) + 100));
+            closeNewCaseForm();
+        }
+
+        function saveDraft() {
+            alert('Case saved as draft');
+        }
+
+        function assignDoctor() {
+            alert('Doctor assignment feature - will open doctor selection dialog');
+        }
+
+        function generateIstirshaad() {
+            alert('Generating Istirshaad Araz document...\n\nDocument will be generated in approved format and available for download.');
+        }
+    </script>
+</body>
+</html>
